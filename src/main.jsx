@@ -1,5 +1,8 @@
 import React, { useState } from 'react';
 import { createRoot } from 'react-dom/client';
+import Analytics from './Analytics.jsx';
+import Inventory from './Inventory.jsx';
+import Sell from './Sell.jsx';
 import './styles.css';
 
 const pages = [
@@ -10,13 +13,14 @@ const pages = [
 ];
 
 const descriptions = {
-  inventory: 'Your products and available stock will appear here.',
-  sell: 'Record customer purchases and update stock here.',
-  analytics: 'Your sales summaries and best-selling products will appear here.',
+  inventory: 'Add products and check your available stock.',
+  sell: 'Add products to the cart, then confirm the sale.',
+  analytics: 'Look back at your recorded sales.',
 };
 
 function App() {
   const [active, setActive] = useState('home');
+  const [cart, setCart] = useState([]); // Kept here so it survives switching screens.
   const current = pages.find((page) => page.id === active);
 
   return (
@@ -47,7 +51,9 @@ function App() {
             <p className="eyebrow">STORE MANAGEMENT</p>
             <h1>{current.label}</h1>
             <p className="intro">{descriptions[active]}</p>
-            <section className="placeholder"><span aria-hidden="true">{current.icon}</span><p>This screen is ready for the next development step.</p></section>
+            {active === 'inventory' && <Inventory />}
+            {active === 'sell' && <Sell cart={cart} setCart={setCart} />}
+            {active === 'analytics' && <Analytics />}
           </>
         )}
       </main>
