@@ -1,0 +1,12 @@
+button:disabled { opacity: .5; cursor: not-allowed; }
+.product-card:disabled { opacity: 1; background: #ecede6; color: var(--text-soft); }
+.product-card:disabled .product-price { color: var(--text-soft); }
+.sell-form { display: grid; gap: 12px; margin-top: 8px; padding: 16px; background: var(--white); border: 1px solid var(--green); border-radius: var(--radius); }
+.cart-line { display: grid; gap: 8px; padding: 16px; background: var(--white); border: 1px solid var(--border); border-radius: var(--radius); }
+.stepper { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.stepper .secondary-button { min-width: 48px; min-height: 48px; }
+.stepper .remove-button { margin-left: auto; }
+.stepper-count { min-width: 40px; text-align: center; font-size: var(--text-heading); font-weight: 600; }
+.cart-total { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin: 16px 0 12px; padding: 16px; border-radius: var(--radius); background: var(--green-light); }
+.cart-total strong { font-size: var(--text-display); line-height: 1.2; color: var(--green-deep); }
+.confirm-button { width: 100%; min-height: 64px; margin-bottom: 12px; font-size: var(--text-heading); }
