@@ -208,6 +208,8 @@ export default function Inventory() {
   const [selectMode, setSelectMode] = useState(null); // 'edit', 'restock', or null
   const [openView, setOpenView] = useState(null); // { type: 'view' | 'edit' | 'restock', id } or null
   const [notice, setNotice] = useState(null); // { id, text } or null
+  const [search, setSearch] = useState(''); // Only filters the screen. Never saved.
+  const searchInput = useRef(null);
 
   // Changes only the products. Sales history is carried over unchanged.
   function saveProducts(changeList) {
@@ -339,6 +341,24 @@ export default function Inventory() {
 
   const showActions = inventory.products.length > 0 && !isBusy;
 
+  const query = search.trim().toLowerCase();
+  // A product being edited or restocked (or just saved) stays visible, even if it doesn't match.
+  const visibleProducts = inventory.products.filter((product) =>
+    product.name.toLowerCase().includes(query) ||
+    (isBusy && openView.id === product.id) ||
+    notice?.id === product.id
+  );
+
+  function changeSearch(value) {
+    setSearch(value);
+    setNotice(null);
+  }
+
+  function clearSearch() {
+    changeSearch('');
+    searchInput.current.focus();
+  }
+
   return (
     <>
       <div className="section-heading">
@@ -356,6 +376,30 @@ export default function Inventory() {
           </div>
         )}
       </div>
+      {inventory.products.length > 0 && (
+        <div className="field search-field">
+          <label htmlFor="product-search">Search products</label>
+          <div className="search-row">
+            <input
+              ref={searchInput}
+              id="product-search"
+              type="text"
+              inputMode="search"
+              enterKeyHint="search"
+              autoComplete="off"
+              placeholder="Search products..."
+              value={search}
+              onChange={(event) => changeSearch(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter') event.currentTarget.blur(); // Closes the phone keyboard.
+              }}
+            />
+            {search && (
+              <button type="button" className="secondary-button" aria-label="Clear search" onClick={clearSearch}>Clear</button>
+            )}
+          </div>
+        </div>
+      )}
       <div aria-live="polite">
         {selectMode && <p className="select-hint">Select a product to {selectMode}</p>}
       </div>
@@ -365,8 +409,13 @@ export default function Inventory() {
         </p>
       ) : inventory.products.length === 0 ? (
         <p className="placeholder">No products yet. Add your first product below.</p>
+      ) : visibleProducts.length === 0 ? (
+        <div className="placeholder no-results" role="status">
+          <p>No products found. Try another search.</p>
+          <button type="button" className="secondary-button" onClick={clearSearch}>Show all products</button>
+        </div>
       ) : (
-        <ul className="product-list">{inventory.products.map(productItem)}</ul>
+        <ul className="product-list">{visibleProducts.map(productItem)}</ul>
       )}
 
       <h2>Add Product</h2>
